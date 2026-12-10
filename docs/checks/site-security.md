@@ -6,6 +6,11 @@
 
 Probes deployed web endpoints listed in `.rigscorerc.json` under `sites: [...]` for four classes of exposure: missing or weak HTTP security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options, plus advisory Referrer-Policy and Permissions-Policy), sensitive paths reachable with HTTP 200 (`.env`, `.git/config`, `wp-admin/`, backup archives, admin panels — 30+ paths), PII and secret patterns leaking into HTML or JS served to browsers (emails outside an allowlist, phone numbers, API key patterns, internal IPs, `<meta name="generator">` fingerprints), and SSL certificate expiry via a direct TLS probe. Unlike every other rigscore check, this one is out-of-process: it requires `--online` and makes outbound HTTPS/TCP calls to the configured URLs. No OWASP Agentic Top 10 mapping — the threats here are classic web hygiene (OWASP Top 10 2021 A05/A01), not agentic-specific.
 
+## Where `sites` may come from, and which hosts are probed
+
+- `sites` is read only from the home layer (`~/.rigscorerc.json` and its `extends` chain). A `sites` key in a scanned repository's `.rigscorerc.json` is dropped with one stderr line, the same as `trustProjectPlugins`, so a scanned repo cannot choose which URLs `--online` requests.
+- Before connecting, the host is resolved and the request is refused (reported as unreachable) if any address is loopback, private (RFC 1918), link-local, unique-local (fc00::/7, fe80::/10) or unspecified. The connection is pinned to the validated addresses. To probe an internal site on purpose, set `RIGSCORE_ALLOW_PRIVATE_SITES=1` in the environment.
+
 ## Triggers
 
 | Condition | Severity | SARIF ruleId | Remediation summary |

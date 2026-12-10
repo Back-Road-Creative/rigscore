@@ -32,7 +32,7 @@ describe('http.fetchBody response cap (Wave 5)', () => {
     });
     try {
       const { port } = server.address();
-      const result = await fetchBody(`http://127.0.0.1:${port}/`);
+      const result = await fetchBody(`http://127.0.0.1:${port}/`, undefined, { allowPrivate: true });
       // Either null (overflow detected) or a string capped near the limit.
       // The contract is: don't blow up; either bail to null or return ≤ cap.
       expect(result === null || result.length <= MAX_RESPONSE_BYTES).toBe(true);
@@ -50,7 +50,7 @@ describe('http.fetchBody response cap (Wave 5)', () => {
     });
     try {
       const { port } = server.address();
-      const result = await fetchBody(`http://127.0.0.1:${port}/`);
+      const result = await fetchBody(`http://127.0.0.1:${port}/`, undefined, { allowPrivate: true });
       expect(result).toBeNull();
     } finally {
       server.close();

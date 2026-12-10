@@ -437,7 +437,12 @@ function mergeConfig(userConfig, baseline, ctx = { trusted: true }) {
   }
 
   if (Array.isArray(userConfig.sites)) {
-    result.sites = [...new Set([...result.sites, ...userConfig.sites])];
+    if (ctx.trusted) {
+      result.sites = [...new Set([...result.sites, ...userConfig.sites])];
+    } else {
+      // Project layer: the scanned repo must not choose which URLs --online requests.
+      ctx.ignored.push('sites');
+    }
   }
 
   if (userConfig.coherence && typeof userConfig.coherence === 'object') {
